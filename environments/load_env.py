@@ -24,8 +24,8 @@ ENVIRONMENTS = {
     "kitchen": {
         "file": "scene_kitchen.xml",
         "description": "Kitchen with counter, sink, fridge, table with bottle, mug, plate",
-        "robot_info": "Robot faces the kitchen table",
-        "robot": "g1",
+        "robot_info": "G1 with hands, facing the kitchen table",
+        "robot": "g1_hand",
     },
     "tabletop": {
         "file": "scene_tabletop.xml",
@@ -52,36 +52,37 @@ ENVIRONMENTS = {
 # Keeps the robot balanced upright using joint-level PD control
 # ============================================================
 
-# Target joint positions for G1 standing pose (29 joints)
-# [left_leg x6, right_leg x6, waist x3, left_arm x7, right_arm x7]
+# 29 body joint names in canonical order (matches g1_29dof actuator layout)
+BODY_JOINT_NAMES = [
+    "left_hip_pitch_joint", "left_hip_roll_joint", "left_hip_yaw_joint",
+    "left_knee_joint", "left_ankle_pitch_joint", "left_ankle_roll_joint",
+    "right_hip_pitch_joint", "right_hip_roll_joint", "right_hip_yaw_joint",
+    "right_knee_joint", "right_ankle_pitch_joint", "right_ankle_roll_joint",
+    "waist_yaw_joint", "waist_roll_joint", "waist_pitch_joint",
+    "left_shoulder_pitch_joint", "left_shoulder_roll_joint", "left_shoulder_yaw_joint",
+    "left_elbow_joint", "left_wrist_roll_joint", "left_wrist_pitch_joint", "left_wrist_yaw_joint",
+    "right_shoulder_pitch_joint", "right_shoulder_roll_joint", "right_shoulder_yaw_joint",
+    "right_elbow_joint", "right_wrist_roll_joint", "right_wrist_pitch_joint", "right_wrist_yaw_joint",
+]
+
+# Target joint positions for standing (indexed by BODY_JOINT_NAMES)
 G1_STAND_QPOS = np.array([
-    # Left leg: hip_pitch, hip_roll, hip_yaw, knee, ankle_pitch, ankle_roll
-    0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-    # Right leg: hip_pitch, hip_roll, hip_yaw, knee, ankle_pitch, ankle_roll
-    0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-    # Waist: yaw, roll, pitch
-    0.0, 0.0, 0.0,
-    # Left arm: shoulder_pitch, shoulder_roll, shoulder_yaw, elbow, wrist_roll, wrist_pitch, wrist_yaw
-    0.0, 0.2, 0.0, 0.3, 0.0, 0.0, 0.0,
-    # Right arm: shoulder_pitch, shoulder_roll, shoulder_yaw, elbow, wrist_roll, wrist_pitch, wrist_yaw
-    0.0, -0.2, 0.0, 0.3, 0.0, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0, 0.0, 0.0,   # left leg
+    0.0, 0.0, 0.0, 0.0, 0.0, 0.0,   # right leg
+    0.0, 0.0, 0.0,                    # waist
+    0.0, 0.2, 0.0, 0.3, 0.0, 0.0, 0.0,   # left arm
+    0.0, -0.2, 0.0, 0.3, 0.0, 0.0, 0.0,  # right arm
 ])
 
-# PD gains per joint group
+# PD gains per joint
 G1_KP = np.array([
-    # Left leg
-    400.0, 400.0, 400.0, 400.0, 400.0, 400.0,
-    # Right leg
-    400.0, 400.0, 400.0, 400.0, 400.0, 400.0,
-    # Waist
-    200.0, 200.0, 200.0,
-    # Left arm
-    30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0,
-    # Right arm
-    30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0,
+    400.0, 400.0, 400.0, 400.0, 400.0, 400.0,  # left leg
+    400.0, 400.0, 400.0, 400.0, 400.0, 400.0,  # right leg
+    200.0, 200.0, 200.0,                         # waist
+    30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0,  # left arm
+    30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0,  # right arm
 ])
-
-G1_KD = G1_KP * 0.05  # Damping ratio
+G1_KD = G1_KP * 0.05
 
 # Balance correction gains
 ANKLE_PITCH_KP = 80.0
@@ -89,42 +90,82 @@ ANKLE_PITCH_KD = 5.0
 ANKLE_ROLL_KP = 40.0
 ANKLE_ROLL_KD = 3.0
 
-NUM_ROBOT_JOINTS = 29  # G1 29-DOF
-QPOS_JOINT_START = 7   # After free joint (x,y,z,qw,qx,qy,qz)
-QVEL_JOINT_START = 6   # After free joint (vx,vy,vz,wx,wy,wz)
+NUM_BODY_JOINTS = 29
+QPOS_JOINT_START = 7
+QVEL_JOINT_START = 6
+# Keep old name for backwards compat
+NUM_ROBOT_JOINTS = NUM_BODY_JOINTS
+
+# Live target that commands can modify (indexed by BODY_JOINT_NAMES)
+g1_target_qpos = G1_STAND_QPOS.copy()
+# Hand joint torques (commands set these directly)
+g1_hand_ctrl = {}  # keyed by actuator name, e.g. "right_hand_thumb_0_joint": 1.0
+
+# Cached mapping built once per model (actuator_name -> ctrl_index, qpos_index, qvel_index)
+_ctrl_map = None
+
+
+def _build_ctrl_map(model):
+    """Build mapping from joint names to actuator/qpos/qvel indices."""
+    global _ctrl_map
+    _ctrl_map = {}
+    for i in range(model.nu):
+        act_name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_ACTUATOR, i)
+        jnt_id = model.actuator_trnid[i][0]
+        qpos_adr = model.jnt_qposadr[jnt_id]
+        dof_adr = model.jnt_dofadr[jnt_id]
+        _ctrl_map[act_name] = {
+            "ctrl_idx": i,
+            "qpos_idx": qpos_adr,
+            "dof_idx": dof_adr,
+            "ctrl_range": model.actuator_ctrlrange[i],
+        }
 
 
 def pd_control(model, data, target_qpos=None):
-    """Apply PD standing control with ankle-based balance correction."""
+    """Apply PD standing control with ankle-based balance correction.
+    Works with both g1_29dof and g1_hand models by mapping actuator names."""
+    global _ctrl_map
+    if _ctrl_map is None:
+        _build_ctrl_map(model)
+
     if target_qpos is None:
-        target_qpos = G1_STAND_QPOS
+        target_qpos = g1_target_qpos
 
-    q = data.qpos[QPOS_JOINT_START:QPOS_JOINT_START + NUM_ROBOT_JOINTS]
-    dq = data.qvel[QVEL_JOINT_START:QVEL_JOINT_START + NUM_ROBOT_JOINTS]
+    # Apply PD torques for each body joint via its actuator
+    for i, jname in enumerate(BODY_JOINT_NAMES):
+        if jname not in _ctrl_map:
+            continue
+        info = _ctrl_map[jname]
+        q = data.qpos[info["qpos_idx"]]
+        dq = data.qvel[info["dof_idx"]]
+        torque = G1_KP[i] * (target_qpos[i] - q) - G1_KD[i] * dq
+        data.ctrl[info["ctrl_idx"]] = np.clip(torque, info["ctrl_range"][0], info["ctrl_range"][1])
 
-    # Base PD torques
-    torque = G1_KP * (target_qpos - q) - G1_KD * dq
-
-    # Balance correction: read torso lean from base quaternion
+    # Balance correction from torso lean
     qw, qx, qy, qz = data.qpos[3:7]
     pitch = 2.0 * (qw * qy - qz * qx)
     roll = 2.0 * (qw * qx + qy * qz)
 
-    # Ankle pitch correction (prevents forward/backward fall)
+    # Ankle pitch correction
     pitch_corr = -ANKLE_PITCH_KP * pitch - ANKLE_PITCH_KD * data.qvel[4]
-    torque[4] += pitch_corr    # left ankle pitch
-    torque[10] += pitch_corr   # right ankle pitch
+    for aname in ["left_ankle_pitch_joint", "right_ankle_pitch_joint"]:
+        if aname in _ctrl_map:
+            info = _ctrl_map[aname]
+            data.ctrl[info["ctrl_idx"]] += pitch_corr
 
-    # Ankle roll correction (prevents sideways fall)
+    # Ankle roll correction
     roll_corr = -ANKLE_ROLL_KP * roll - ANKLE_ROLL_KD * data.qvel[3]
-    torque[5] += roll_corr     # left ankle roll
-    torque[11] += roll_corr    # right ankle roll
+    for aname in ["left_ankle_roll_joint", "right_ankle_roll_joint"]:
+        if aname in _ctrl_map:
+            info = _ctrl_map[aname]
+            data.ctrl[info["ctrl_idx"]] += roll_corr
 
-    data.ctrl[:NUM_ROBOT_JOINTS] = np.clip(
-        torque,
-        model.actuator_ctrlrange[:NUM_ROBOT_JOINTS, 0],
-        model.actuator_ctrlrange[:NUM_ROBOT_JOINTS, 1],
-    )
+    # Apply hand controls
+    for act_name, torque_val in g1_hand_ctrl.items():
+        if act_name in _ctrl_map:
+            info = _ctrl_map[act_name]
+            data.ctrl[info["ctrl_idx"]] = np.clip(torque_val, info["ctrl_range"][0], info["ctrl_range"][1])
 
 
 # ============================================================
@@ -248,6 +289,9 @@ class SimPrompt:
             if self.model.nkey > 0:
                 mujoco.mj_resetDataKeyframe(self.model, self.data, 0)
                 mujoco.mj_forward(self.model, self.data)
+            g1_target_qpos[:] = G1_STAND_QPOS
+            g1_hand_ctrl[:] = 0.0
+            self.active_command = None
             print("  Robot reset to starting position")
 
         elif cmd == "status":
@@ -367,6 +411,14 @@ def load_environment(env_name, cmd_name=None):
 
         # PD controller keeps robot standing
         pd_control(mj_model, mj_data)
+
+        # Run active command's step() if it has one (per-timestep control)
+        if prompt.active_command and hasattr(prompt.active_command, "step"):
+            try:
+                prompt.active_command.step(mj_model, mj_data)
+            except Exception as e:
+                print(f"  Command step error: {e}")
+                prompt.active_command = None
 
         mujoco.mj_step(mj_model, mj_data)
         viewer.sync()
