@@ -1,5 +1,17 @@
-ROBOT = "go2" # Robot name, "go2", "b2", "b2w", "h1", "go2w", "g1" 
+ROBOT = "g1" # Robot name, "go2", "b2", "b2w", "h1", "go2w", "g1"
 ROBOT_SCENE = "../unitree_robots/" + ROBOT + "/scene.xml" # Robot scene
+
+# Task environments for G1 (set ENVIRONMENT to override ROBOT_SCENE)
+# Options: None, "kitchen", "tabletop", "livingroom"
+ENVIRONMENT = None
+ENVIRONMENT_SCENES = {
+    "kitchen":    "../environments/scene_kitchen.xml",
+    "tabletop":   "../environments/scene_tabletop.xml",
+    "livingroom": "../environments/scene_livingroom.xml",
+    "piano":      "../environments/scene_piano.xml",
+}
+if ENVIRONMENT and ENVIRONMENT in ENVIRONMENT_SCENES:
+    ROBOT_SCENE = ENVIRONMENT_SCENES[ENVIRONMENT]
 DOMAIN_ID = 1 # Domain id
 INTERFACE = "lo" # Interface 
 

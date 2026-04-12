@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Unitree G1 Robot Simulator - Environment Launcher
+# Usage: ./sim            (list environments)
+#        ./sim kitchen    (launch kitchen)
+#        ./sim tabletop   (launch tabletop)
+#        ./sim livingroom (launch living room)
+
+cd "/home/ubuntu/unitree/unitree_mujoco/environments" && python3 load_env.py "$@"

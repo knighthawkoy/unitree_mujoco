@@ -1,0 +1,115 @@
+<mujoco model="g1 tabletop environment">
+  <include file="../unitree_robots/g1/g1_29dof.xml"/>
+
+  <statistic center="0 0 0.5" extent="2.0"/>
+
+  <visual>
+    <headlight diffuse="0.7 0.7 0.7" ambient="0.35 0.35 0.35" specular="0.1 0.1 0.1"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="-130" elevation="-20"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.4 0.5 0.65" rgb2="0.1 0.1 0.15" width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge"
+      rgb1="0.3 0.3 0.35" rgb2="0.2 0.2 0.25" markrgb="0.4 0.4 0.4" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+    <!-- Table and object materials -->
+    <material name="wood_table" rgba="0.6 0.45 0.28 1" specular="0.3" shininess="0.4"/>
+    <material name="bottle_blue" rgba="0.15 0.4 0.75 0.8" specular="0.5" shininess="0.7"/>
+    <material name="bottle_green" rgba="0.2 0.6 0.3 0.8" specular="0.5" shininess="0.7"/>
+    <material name="can_red" rgba="0.8 0.15 0.1 1" specular="0.4" shininess="0.6"/>
+    <material name="box_cardboard" rgba="0.72 0.58 0.38 1" specular="0.1" shininess="0.1"/>
+    <material name="ball_orange" rgba="0.95 0.55 0.1 1" specular="0.3" shininess="0.5"/>
+    <material name="cup_white" rgba="0.95 0.95 0.93 1" specular="0.3" shininess="0.5"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 2.5" dir="0 0 -1" directional="true"/>
+    <light pos="0.5 -0.5 2.0" dir="-0.2 0.2 -1" diffuse="0.4 0.4 0.35"/>
+
+    <!-- Floor -->
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+
+    <!-- ====== MAIN TABLE ====== -->
+    <body name="table" pos="0.8 0 0">
+      <geom name="tabletop" type="box" pos="0 0 0.74" size="0.6 0.45 0.025" material="wood_table"/>
+      <geom name="leg1" type="box" pos="0.52 0.38 0.355" size="0.04 0.04 0.355" material="wood_table"/>
+      <geom name="leg2" type="box" pos="-0.52 0.38 0.355" size="0.04 0.04 0.355" material="wood_table"/>
+      <geom name="leg3" type="box" pos="0.52 -0.38 0.355" size="0.04 0.04 0.355" material="wood_table"/>
+      <geom name="leg4" type="box" pos="-0.52 -0.38 0.355" size="0.04 0.04 0.355" material="wood_table"/>
+    </body>
+
+    <!-- ====== OBJECTS ON TABLE (all free bodies) ====== -->
+
+    <!-- Water bottle (tall, blue) -->
+    <body name="water_bottle" pos="0.7 0.1 0.87">
+      <freejoint name="bottle_joint"/>
+      <inertial pos="0 0 0" mass="0.5" diaginertia="0.001 0.001 0.0005"/>
+      <geom name="bottle_body" type="cylinder" pos="0 0 0" size="0.035 0.1" material="bottle_blue"/>
+      <geom name="bottle_cap" type="cylinder" pos="0 0 0.11" size="0.016 0.012" rgba="1 1 1 1"/>
+    </body>
+
+    <!-- Soda can -->
+    <body name="soda_can" pos="1.0 -0.15 0.83">
+      <freejoint name="can_joint"/>
+      <inertial pos="0 0 0" mass="0.35" diaginertia="0.0004 0.0004 0.0002"/>
+      <geom name="can_body" type="cylinder" pos="0 0 0" size="0.033 0.06" material="can_red"/>
+    </body>
+
+    <!-- Small cardboard box -->
+    <body name="cardboard_box" pos="0.6 -0.2 0.82">
+      <freejoint name="box_joint"/>
+      <inertial pos="0 0 0" mass="0.2" diaginertia="0.0003 0.0003 0.0003"/>
+      <geom name="box_body" type="box" pos="0 0 0" size="0.06 0.04 0.04" material="box_cardboard"/>
+    </body>
+
+    <!-- Tennis ball -->
+    <body name="tennis_ball" pos="0.9 0.25 0.80">
+      <freejoint name="ball_joint"/>
+      <inertial pos="0 0 0" mass="0.06" diaginertia="0.00002 0.00002 0.00002"/>
+      <geom name="ball_body" type="sphere" pos="0 0 0" size="0.033" material="ball_orange"/>
+    </body>
+
+    <!-- Plastic cup -->
+    <body name="cup" pos="0.5 0.1 0.82">
+      <freejoint name="cup_joint"/>
+      <inertial pos="0 0 0" mass="0.15" diaginertia="0.0002 0.0002 0.0001"/>
+      <geom name="cup_body" type="cylinder" pos="0 0 0" size="0.035 0.05" material="cup_white"/>
+    </body>
+
+    <!-- Green bottle (on far side) -->
+    <body name="green_bottle" pos="1.1 0.2 0.87">
+      <freejoint name="green_bottle_joint"/>
+      <inertial pos="0 0 0" mass="0.45" diaginertia="0.0008 0.0008 0.0004"/>
+      <geom name="green_bottle_body" type="cylinder" pos="0 0 0" size="0.032 0.1" material="bottle_green"/>
+      <geom name="green_bottle_cap" type="cylinder" pos="0 0 0.11" size="0.014 0.012" rgba="0.3 0.3 0.3 1"/>
+    </body>
+
+    <!-- ====== SIDE TABLE (for secondary target zone) ====== -->
+    <body name="side_table" pos="-0.8 0.8 0">
+      <geom name="side_tabletop" type="box" pos="0 0 0.5" size="0.3 0.3 0.02" material="wood_table"/>
+      <geom name="side_leg1" type="cylinder" pos="0.22 0.22 0.24" size="0.025 0.24" material="wood_table"/>
+      <geom name="side_leg2" type="cylinder" pos="-0.22 0.22 0.24" size="0.025 0.24" material="wood_table"/>
+      <geom name="side_leg3" type="cylinder" pos="0.22 -0.22 0.24" size="0.025 0.24" material="wood_table"/>
+      <geom name="side_leg4" type="cylinder" pos="-0.22 -0.22 0.24" size="0.025 0.24" material="wood_table"/>
+    </body>
+  </worldbody>
+
+  <!-- Robot starts facing the main table (table is at x=0.8) -->
+  <!-- qpos: x y z qw qx qy qz [29 joints] [6 free objects x 7 each] -->
+  <keyframe>
+    <key name="home" qpos="0 0 0.793 0.707 0 0 0.707
+      0 0 0 0 0 0
+      0 0 0 0 0 0
+      0 0 0
+      0 0 0 0 0 0 0
+      0 0 0 0 0 0 0
+      0.7 0.1 0.87 1 0 0 0
+      1.0 -0.15 0.83 1 0 0 0
+      0.6 -0.2 0.82 1 0 0 0
+      0.9 0.25 0.80 1 0 0 0
+      0.5 0.1 0.82 1 0 0 0
+      1.1 0.2 0.87 1 0 0 0"/>
+  </keyframe>
+</mujoco>

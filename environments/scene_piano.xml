@@ -1,0 +1,228 @@
+<mujoco model="g1 piano environment">
+  <include file="../unitree_robots/g1_hand/g1_29dof_with_hand.xml"/>
+
+  <statistic center="0 0 0.7" extent="2.0"/>
+
+  <visual>
+    <headlight diffuse="0.7 0.7 0.7" ambient="0.4 0.4 0.4" specular="0.2 0.2 0.2"/>
+    <rgba haze="0.15 0.2 0.3 1"/>
+    <global azimuth="180" elevation="-25"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.25 0.2 0.18" rgb2="0.08 0.06 0.05" width="512" height="3072"/>
+    <!-- Piano materials -->
+    <material name="piano_black" rgba="0.05 0.05 0.07 1" specular="0.7" shininess="0.9"/>
+    <material name="piano_white_key" rgba="0.95 0.93 0.90 1" specular="0.4" shininess="0.6"/>
+    <material name="piano_black_key" rgba="0.08 0.08 0.10 1" specular="0.5" shininess="0.7"/>
+    <material name="piano_felt" rgba="0.7 0.15 0.1 1" specular="0.05" shininess="0.05"/>
+    <material name="bench_wood" rgba="0.3 0.18 0.08 1" specular="0.3" shininess="0.4"/>
+    <material name="bench_cushion" rgba="0.15 0.15 0.18 1" specular="0.1" shininess="0.1"/>
+    <material name="wall_dark" rgba="0.2 0.18 0.16 1"/>
+    <material name="wood_floor" rgba="0.4 0.28 0.15 1" specular="0.3" shininess="0.4"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 2.5" dir="0 0 -1" directional="true" diffuse="0.6 0.55 0.45"/>
+    <light pos="0 -0.5 1.8" dir="0 0.3 -1" diffuse="0.4 0.35 0.3" cutoff="60"/>
+
+    <!-- ====== PIANO BODY ====== -->
+    <body name="piano" pos="0.55 0 0">
+      <!-- Main piano body (upright piano shape) -->
+      <geom name="piano_back" type="box" pos="0 0 0.6" size="0.15 0.7 0.6" material="piano_black"/>
+      <!-- Top board -->
+      <geom name="piano_top" type="box" pos="-0.05 0 1.2" size="0.22 0.72 0.02" material="piano_black"/>
+      <!-- Music stand -->
+      <geom name="music_stand" type="box" pos="-0.12 0 1.05" size="0.005 0.35 0.12" material="piano_black"/>
+      <!-- Fallboard (above keys) -->
+      <geom name="fallboard" type="box" pos="-0.18 0 0.82" size="0.02 0.68 0.015" material="piano_black"/>
+      <!-- Key bed base -->
+      <geom name="key_bed" type="box" pos="-0.28 0 0.72" size="0.12 0.68 0.01" material="piano_black"/>
+      <!-- Front panel below keys -->
+      <geom name="piano_front_panel" type="box" pos="-0.18 0 0.4" size="0.02 0.68 0.31" material="piano_black"/>
+      <!-- Side panels -->
+      <geom name="piano_side_l" type="box" pos="-0.05 0.69 0.6" size="0.2 0.02 0.6" material="piano_black"/>
+      <geom name="piano_side_r" type="box" pos="-0.05 -0.69 0.6" size="0.2 0.02 0.6" material="piano_black"/>
+
+      <!-- ====== WHITE KEYS (2 octaves, C4 to B5 = 14 white keys) ====== -->
+      <!-- Each white key: 15cm long, 2.2cm wide, ~1cm tall -->
+      <!-- Keys are free bodies so they can be pressed down -->
+
+      <!-- Octave 1: C4 D4 E4 F4 G4 A4 B4 -->
+    </body>
+
+    <!-- White keys as free bodies (pressable) -->
+    <!-- Octave 1 (C4-B4) -->
+    <body name="key_C4" pos="0.17 -0.154 0.745">
+      <freejoint name="key_C4_joint"/>
+      <inertial pos="0 0 0" mass="0.05" diaginertia="0.00001 0.00001 0.000005"/>
+      <geom name="key_C4_geom" type="box" size="0.065 0.011 0.007" material="piano_white_key"/>
+    </body>
+    <body name="key_D4" pos="0.17 -0.132 0.745">
+      <freejoint name="key_D4_joint"/>
+      <inertial pos="0 0 0" mass="0.05" diaginertia="0.00001 0.00001 0.000005"/>
+      <geom name="key_D4_geom" type="box" size="0.065 0.011 0.007" material="piano_white_key"/>
+    </body>
+    <body name="key_E4" pos="0.17 -0.110 0.745">
+      <freejoint name="key_E4_joint"/>
+      <inertial pos="0 0 0" mass="0.05" diaginertia="0.00001 0.00001 0.000005"/>
+      <geom name="key_E4_geom" type="box" size="0.065 0.011 0.007" material="piano_white_key"/>
+    </body>
+    <body name="key_F4" pos="0.17 -0.088 0.745">
+      <freejoint name="key_F4_joint"/>
+      <inertial pos="0 0 0" mass="0.05" diaginertia="0.00001 0.00001 0.000005"/>
+      <geom name="key_F4_geom" type="box" size="0.065 0.011 0.007" material="piano_white_key"/>
+    </body>
+    <body name="key_G4" pos="0.17 -0.066 0.745">
+      <freejoint name="key_G4_joint"/>
+      <inertial pos="0 0 0" mass="0.05" diaginertia="0.00001 0.00001 0.000005"/>
+      <geom name="key_G4_geom" type="box" size="0.065 0.011 0.007" material="piano_white_key"/>
+    </body>
+    <body name="key_A4" pos="0.17 -0.044 0.745">
+      <freejoint name="key_A4_joint"/>
+      <inertial pos="0 0 0" mass="0.05" diaginertia="0.00001 0.00001 0.000005"/>
+      <geom name="key_A4_geom" type="box" size="0.065 0.011 0.007" material="piano_white_key"/>
+    </body>
+    <body name="key_B4" pos="0.17 -0.022 0.745">
+      <freejoint name="key_B4_joint"/>
+      <inertial pos="0 0 0" mass="0.05" diaginertia="0.00001 0.00001 0.000005"/>
+      <geom name="key_B4_geom" type="box" size="0.065 0.011 0.007" material="piano_white_key"/>
+    </body>
+
+    <!-- Octave 2 (C5-B5) -->
+    <body name="key_C5" pos="0.17 0.000 0.745">
+      <freejoint name="key_C5_joint"/>
+      <inertial pos="0 0 0" mass="0.05" diaginertia="0.00001 0.00001 0.000005"/>
+      <geom name="key_C5_geom" type="box" size="0.065 0.011 0.007" material="piano_white_key"/>
+    </body>
+    <body name="key_D5" pos="0.17 0.022 0.745">
+      <freejoint name="key_D5_joint"/>
+      <inertial pos="0 0 0" mass="0.05" diaginertia="0.00001 0.00001 0.000005"/>
+      <geom name="key_D5_geom" type="box" size="0.065 0.011 0.007" material="piano_white_key"/>
+    </body>
+    <body name="key_E5" pos="0.17 0.044 0.745">
+      <freejoint name="key_E5_joint"/>
+      <inertial pos="0 0 0" mass="0.05" diaginertia="0.00001 0.00001 0.000005"/>
+      <geom name="key_E5_geom" type="box" size="0.065 0.011 0.007" material="piano_white_key"/>
+    </body>
+    <body name="key_F5" pos="0.17 0.066 0.745">
+      <freejoint name="key_F5_joint"/>
+      <inertial pos="0 0 0" mass="0.05" diaginertia="0.00001 0.00001 0.000005"/>
+      <geom name="key_F5_geom" type="box" size="0.065 0.011 0.007" material="piano_white_key"/>
+    </body>
+    <body name="key_G5" pos="0.17 0.088 0.745">
+      <freejoint name="key_G5_joint"/>
+      <inertial pos="0 0 0" mass="0.05" diaginertia="0.00001 0.00001 0.000005"/>
+      <geom name="key_G5_geom" type="box" size="0.065 0.011 0.007" material="piano_white_key"/>
+    </body>
+    <body name="key_A5" pos="0.17 0.110 0.745">
+      <freejoint name="key_A5_joint"/>
+      <inertial pos="0 0 0" mass="0.05" diaginertia="0.00001 0.00001 0.000005"/>
+      <geom name="key_A5_geom" type="box" size="0.065 0.011 0.007" material="piano_white_key"/>
+    </body>
+    <body name="key_B5" pos="0.17 0.132 0.745">
+      <freejoint name="key_B5_joint"/>
+      <inertial pos="0 0 0" mass="0.05" diaginertia="0.00001 0.00001 0.000005"/>
+      <geom name="key_B5_geom" type="box" size="0.065 0.011 0.007" material="piano_white_key"/>
+    </body>
+
+    <!-- ====== BLACK KEYS (sharps/flats) ====== -->
+    <!-- Slightly raised, shorter, narrower -->
+    <!-- Octave 1: C#4, D#4, F#4, G#4, A#4 -->
+    <body name="key_Cs4" pos="0.14 -0.143 0.755">
+      <freejoint name="key_Cs4_joint"/>
+      <inertial pos="0 0 0" mass="0.03" diaginertia="0.000005 0.000005 0.000002"/>
+      <geom name="key_Cs4_geom" type="box" size="0.04 0.007 0.008" material="piano_black_key"/>
+    </body>
+    <body name="key_Ds4" pos="0.14 -0.121 0.755">
+      <freejoint name="key_Ds4_joint"/>
+      <inertial pos="0 0 0" mass="0.03" diaginertia="0.000005 0.000005 0.000002"/>
+      <geom name="key_Ds4_geom" type="box" size="0.04 0.007 0.008" material="piano_black_key"/>
+    </body>
+    <body name="key_Fs4" pos="0.14 -0.077 0.755">
+      <freejoint name="key_Fs4_joint"/>
+      <inertial pos="0 0 0" mass="0.03" diaginertia="0.000005 0.000005 0.000002"/>
+      <geom name="key_Fs4_geom" type="box" size="0.04 0.007 0.008" material="piano_black_key"/>
+    </body>
+    <body name="key_Gs4" pos="0.14 -0.055 0.755">
+      <freejoint name="key_Gs4_joint"/>
+      <inertial pos="0 0 0" mass="0.03" diaginertia="0.000005 0.000005 0.000002"/>
+      <geom name="key_Gs4_geom" type="box" size="0.04 0.007 0.008" material="piano_black_key"/>
+    </body>
+    <body name="key_As4" pos="0.14 -0.033 0.755">
+      <freejoint name="key_As4_joint"/>
+      <inertial pos="0 0 0" mass="0.03" diaginertia="0.000005 0.000005 0.000002"/>
+      <geom name="key_As4_geom" type="box" size="0.04 0.007 0.008" material="piano_black_key"/>
+    </body>
+
+    <!-- Octave 2: C#5, D#5, F#5, G#5, A#5 -->
+    <body name="key_Cs5" pos="0.14 0.011 0.755">
+      <freejoint name="key_Cs5_joint"/>
+      <inertial pos="0 0 0" mass="0.03" diaginertia="0.000005 0.000005 0.000002"/>
+      <geom name="key_Cs5_geom" type="box" size="0.04 0.007 0.008" material="piano_black_key"/>
+    </body>
+    <body name="key_Ds5" pos="0.14 0.033 0.755">
+      <freejoint name="key_Ds5_joint"/>
+      <inertial pos="0 0 0" mass="0.03" diaginertia="0.000005 0.000005 0.000002"/>
+      <geom name="key_Ds5_geom" type="box" size="0.04 0.007 0.008" material="piano_black_key"/>
+    </body>
+    <body name="key_Fs5" pos="0.14 0.077 0.755">
+      <freejoint name="key_Fs5_joint"/>
+      <inertial pos="0 0 0" mass="0.03" diaginertia="0.000005 0.000005 0.000002"/>
+      <geom name="key_Fs5_geom" type="box" size="0.04 0.007 0.008" material="piano_black_key"/>
+    </body>
+    <body name="key_Gs5" pos="0.14 0.099 0.755">
+      <freejoint name="key_Gs5_joint"/>
+      <inertial pos="0 0 0" mass="0.03" diaginertia="0.000005 0.000005 0.000002"/>
+      <geom name="key_Gs5_geom" type="box" size="0.04 0.007 0.008" material="piano_black_key"/>
+    </body>
+    <body name="key_As5" pos="0.14 0.121 0.755">
+      <freejoint name="key_As5_joint"/>
+      <inertial pos="0 0 0" mass="0.03" diaginertia="0.000005 0.000005 0.000002"/>
+      <geom name="key_As5_geom" type="box" size="0.04 0.007 0.008" material="piano_black_key"/>
+    </body>
+
+    <!-- ====== PIANO BENCH ====== -->
+    <body name="bench" pos="-0.3 0 0">
+      <geom name="bench_seat" type="box" pos="0 0 0.47" size="0.15 0.35 0.02" material="bench_cushion"/>
+      <geom name="bench_frame" type="box" pos="0 0 0.23" size="0.12 0.32 0.23" material="bench_wood"/>
+    </body>
+
+    <!-- ====== ROOM ====== -->
+    <geom name="back_wall_piano" type="box" pos="1.0 0 1.4" size="0.05 2.0 1.4" material="wall_dark"/>
+    <geom name="side_wall_l" type="box" pos="0 2.0 1.4" size="1.5 0.05 1.4" material="wall_dark"/>
+    <geom name="side_wall_r" type="box" pos="0 -2.0 1.4" size="1.5 0.05 1.4" material="wall_dark"/>
+  </worldbody>
+
+  <!-- Robot standing at piano, facing the keys -->
+  <!-- qpos: base(7) + 29 body joints + 22 hand joints + 14 white keys(7ea) + 10 black keys(7ea) = 226 -->
+  <keyframe>
+    <key name="home" qpos="0 0 0.793 0.707 0 0 0.707
+      0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+      0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+      0.17 -0.154 0.745 1 0 0 0
+      0.17 -0.132 0.745 1 0 0 0
+      0.17 -0.11 0.745 1 0 0 0
+      0.17 -0.088 0.745 1 0 0 0
+      0.17 -0.066 0.745 1 0 0 0
+      0.17 -0.044 0.745 1 0 0 0
+      0.17 -0.022 0.745 1 0 0 0
+      0.17 0.0 0.745 1 0 0 0
+      0.17 0.022 0.745 1 0 0 0
+      0.17 0.044 0.745 1 0 0 0
+      0.17 0.066 0.745 1 0 0 0
+      0.17 0.088 0.745 1 0 0 0
+      0.17 0.11 0.745 1 0 0 0
+      0.17 0.132 0.745 1 0 0 0
+      0.14 -0.143 0.755 1 0 0 0
+      0.14 -0.121 0.755 1 0 0 0
+      0.14 -0.077 0.755 1 0 0 0
+      0.14 -0.055 0.755 1 0 0 0
+      0.14 -0.033 0.755 1 0 0 0
+      0.14 0.011 0.755 1 0 0 0
+      0.14 0.033 0.755 1 0 0 0
+      0.14 0.077 0.755 1 0 0 0
+      0.14 0.099 0.755 1 0 0 0
+      0.14 0.121 0.755 1 0 0 0"/>
+  </keyframe>
+</mujoco>

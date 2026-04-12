@@ -7,6 +7,7 @@
 - `simulate`: Simulator implemented based on unitree_sdk2 and mujoco (C++, recommended)
 - `simulate_python`: Simulator implemented based on unitree_sdk2_python and mujoco (Python)
 - `unitree_robots`: MJCF description files for robots supported by unitree_sdk2
+- `environments`: Pre-built task environments for G1 (kitchen, tabletop, living room)
 - `terrain_tool`: Tool for generating terrain in simulation scenarios
 - `example`: Example programs
 
@@ -233,11 +234,91 @@ if js_type == "xbox":
 ### Elastic band for humanoid 
 Consider humanoid robots are not suitable for starting in ground, a virtual elastic band was designed to simulate the lifting and lowering of humanoid robots. Setting ` enable_elastic_mand/ENABLE_ELSTIC_BAND=1 ` can enable the virtual elastic band. After loading the robot, press' 9 'to activate or release the strap, press' 7' to lower the robot, and press' 8 'to lift the robot.
 
-## 2. Terrain Generation Tool
+## 2. Task Environments (G1)
+We provide pre-built indoor environments for testing G1 robot manipulation and navigation tasks. Each environment includes interactive objects (free bodies) that the robot can push, grasp, and move.
+
+### Available Environments
+
+| Environment | Command | Description | Interactive Objects |
+|------------|---------|-------------|-------------------|
+| Kitchen | `sim kitchen` | Kitchen with counter, sink, fridge, and dining table | Water bottle, mug, plate, counter bottle |
+| Tabletop | `sim tabletop` | Work table with assorted objects and a side table | Water bottle, soda can, box, tennis ball, cup, green bottle |
+| Living Room | `sim livingroom` | Living room with couch, coffee table, TV, bookshelf | Cushion, TV remote, glass, book |
+| Piano | `sim piano` | Upright piano with 2 octaves (G1 with dexterous hands) | 14 white keys + 10 black keys (C4-B5) |
+
+### Quick Start
+```bash
+sim                         # List all environments
+sim kitchen                 # Launch kitchen (robot auto-stabilizes, interactive prompt)
+sim tabletop                # Launch tabletop
+sim livingroom              # Launch living room
+```
+
+### Interactive Prompt
+When you launch an environment, you get an interactive prompt:
+```
+sim:kitchen> help           # Show all prompt commands
+sim:kitchen> list           # List available commands for this environment
+sim:kitchen> run <command>  # Run a command script
+sim:kitchen> stop           # Stop current command
+sim:kitchen> reset          # Reset robot to starting position
+sim:kitchen> status         # Show robot position and joint state
+sim:kitchen> quit           # Exit simulator
+```
+
+### Running a Specific Command
+```bash
+sim kitchen --list              # See available commands
+sim kitchen example_reach       # Launch and run a command directly
+```
+
+### Adding Commands for an Environment
+Each environment has a command directory at `environments/commands/<env_name>/`.
+Drop a Python script there:
+
+```python
+# environments/commands/kitchen/grab_bottle.py
+DESCRIPTION = "Reach toward the water bottle on the table"
+
+def run(model, data):
+    # model = MuJoCo model, data = MuJoCo data
+    # Set data.ctrl[:] to control actuators
+    # Access robot joints via data.qpos[7:36]
+    # Access object positions via data.qpos[36:]
+    pass
+```
+
+Then run it: `sim kitchen grab_bottle`
+
+### Robot Balance
+The simulator includes a built-in PD balance controller with ankle-based stabilization.
+The G1 will stay standing automatically in all environments. Commands can override
+joint targets to make the robot move while maintaining balance.
+
+### Using with the Simulator Bridge
+Set `ENVIRONMENT` in `simulate_python/config.py` to load an environment with the full SDK bridge:
+```python
+ENVIRONMENT = "kitchen"   # Options: None, "kitchen", "tabletop", "livingroom"
+```
+Then run the simulator as usual:
+```bash
+cd simulate_python/
+python3 unitree_mujoco.py
+```
+
+### Creating Custom Environments
+Environment scene files are in the `environments/` directory. To add a new environment:
+1. Create a new `scene_<name>.xml` in `environments/`
+2. Include the robot model: `<include file="../unitree_robots/g1/g1_29dof.xml"/>`
+3. Add static furniture as `<geom>` or `<body>` elements in `<worldbody>`
+4. Add interactive objects as `<body>` with `<freejoint>` (these can be pushed/grasped)
+5. Register it in `environments/load_env.py` and `simulate_python/config.py`
+
+## 3. Terrain Generation Tool
 We provide a tool to parametrically create simple terrains in the mujoco simulator, including stairs, rough ground, and height maps. The program is located in the `terrain_tool` folder. For specific usage instructions, refer to the README file in the `terrain_tool` folder.
 ![Terrain Generation Example](./doc/terrain.png)
 
-## 3. Sim to Real
+## 4. Sim to Real
 The `example` folder contains simple examples of using different interfaces to make the Go2 robot stand up and then lie down. These examples demonstrate how to implement the transition from simulation to reality using interfaces provided by Unitree. Here is an explanation of each folder name:
 - `cpp`: Based on C++, using `unitree_sdk2` interface
 - `python`: Based on Python, using  `unitree_sdk2_python` interface
