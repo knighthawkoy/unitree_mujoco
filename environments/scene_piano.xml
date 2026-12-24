@@ -23,6 +23,7 @@
   </asset>
 
   <worldbody>
+    <geom name="floor" type="plane" size="3 3 0.05" material="wood_floor"/>
     <light pos="0 0 2.5" dir="0 0 -1" directional="true" diffuse="0.6 0.55 0.45"/>
     <light pos="0 -0.5 1.8" dir="0 0.3 -1" diffuse="0.4 0.35 0.3" cutoff="60"/>
 
@@ -195,11 +196,10 @@
   </worldbody>
 
   <!-- Robot standing at piano, facing the keys -->
-  <!-- qpos: base(7) + 29 body joints + 22 hand joints + 14 white keys(7ea) + 10 black keys(7ea) = 226 -->
+  <!-- qpos: base(7) + 29 body joints + 14 hand joints + 14 white keys(7ea) + 10 black keys(7ea) = 218 -->
   <keyframe>
-    <key name="home" qpos="0 0 0.793 0.707 0 0 0.707
-      0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-      0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+    <key name="home" qpos="0 0 0.793 1 0 0 0
+      0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
       0.17 -0.154 0.745 1 0 0 0
       0.17 -0.132 0.745 1 0 0 0
       0.17 -0.11 0.745 1 0 0 0
@@ -207,7 +207,7 @@
       0.17 -0.066 0.745 1 0 0 0
       0.17 -0.044 0.745 1 0 0 0
       0.17 -0.022 0.745 1 0 0 0
-      0.17 0.0 0.745 1 0 0 0
+      0.17 0 0.745 1 0 0 0
       0.17 0.022 0.745 1 0 0 0
       0.17 0.044 0.745 1 0 0 0
       0.17 0.066 0.745 1 0 0 0

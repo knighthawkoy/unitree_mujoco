@@ -4,5 +4,14 @@
 #        ./sim kitchen    (launch kitchen)
 #        ./sim tabletop   (launch tabletop)
 #        ./sim livingroom (launch living room)
+#        ./sim piano      (launch piano)
 
-cd "/home/ubuntu/unitree/unitree_mujoco/environments" && python3 load_env.py "$@"
+# Resolve the repo folder from this script's own location, so it works wherever the repo is cloned.
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ $SOURCE != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+REPO_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+cd "$REPO_DIR/environments" && python3 load_env.py "$@"

@@ -114,12 +114,27 @@ def _build_ctrl_map(model):
         jnt_id = model.actuator_trnid[i][0]
         qpos_adr = model.jnt_qposadr[jnt_id]
         dof_adr = model.jnt_dofadr[jnt_id]
-        _ctrl_map[act_name] = {
+        info = {
             "ctrl_idx": i,
             "qpos_idx": qpos_adr,
             "dof_idx": dof_adr,
             "ctrl_range": model.actuator_ctrlrange[i],
         }
+        # Look motors up by actuator name and by joint name, so models that
+        # name motors "left_knee" or "left_knee_joint" both work.
+        _ctrl_map[act_name] = info
+        jnt_name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, jnt_id)
+        if jnt_name:
+            _ctrl_map.setdefault(jnt_name, info)
+
+
+def set_stand_pose(model, data):
+    """Put each body joint at its standing angle, matched by joint name
+    (works whether or not the model has hands between the arm joints)."""
+    for i, jname in enumerate(BODY_JOINT_NAMES):
+        jid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, jname)
+        if jid >= 0:
+            data.qpos[model.jnt_qposadr[jid]] = G1_STAND_QPOS[i]
 
 
 def pd_control(model, data, target_qpos=None):
@@ -288,9 +303,10 @@ class SimPrompt:
         elif cmd == "reset":
             if self.model.nkey > 0:
                 mujoco.mj_resetDataKeyframe(self.model, self.data, 0)
+                set_stand_pose(self.model, self.data)
                 mujoco.mj_forward(self.model, self.data)
             g1_target_qpos[:] = G1_STAND_QPOS
-            g1_hand_ctrl[:] = 0.0
+            g1_hand_ctrl.clear()
             self.active_command = None
             print("  Robot reset to starting position")
 
@@ -376,7 +392,7 @@ def load_environment(env_name, cmd_name=None):
     if mj_model.nkey > 0:
         mujoco.mj_resetDataKeyframe(mj_model, mj_data, 0)
         # Set initial joint positions to standing pose
-        mj_data.qpos[QPOS_JOINT_START:QPOS_JOINT_START + NUM_ROBOT_JOINTS] = G1_STAND_QPOS
+        set_stand_pose(mj_model, mj_data)
         mujoco.mj_forward(mj_model, mj_data)
 
     print("  Robot stabilized. Launching viewer...\n")

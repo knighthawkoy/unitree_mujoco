@@ -20,9 +20,11 @@
     <material name="mug_ceramic" rgba="0.9 0.3 0.2 1" specular="0.3" shininess="0.5"/>
     <material name="plate_white" rgba="0.95 0.95 0.95 1" specular="0.4" shininess="0.7"/>
     <material name="wall" rgba="0.92 0.90 0.85 1"/>
+    <material name="kitchen_floor" rgba="0.62 0.58 0.52 1" specular="0.2" shininess="0.3"/>
   </asset>
 
   <worldbody>
+    <geom name="floor" type="plane" size="3 3 0.05" material="kitchen_floor"/>
     <light pos="0 0 2.8" dir="0 0 -1" directional="true" diffuse="0.9 0.9 0.9"/>
     <light pos="1.5 0 2.5" dir="0 0 -1" diffuse="0.5 0.45 0.35" cutoff="60"/>
 
@@ -97,4 +99,12 @@
     <geom name="right_wall" type="box" pos="2.2 0 1.4" size="0.05 2.5 1.4" material="wall"/>
     <geom name="left_wall" type="box" pos="-2.2 0 1.4" size="0.05 2.5 1.4" material="wall"/>
   </worldbody>
+  <keyframe>
+    <key name="home" qpos="0 0 0.793 0.7071 0 0 0.7071
+      0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+      0 0.4 0.84 1 0 0 0
+      -0.2 0.6 0.82 1 0 0 0
+      0.2 0.35 0.78 1 0 0 0
+      0.5 -1.8 0.94 1 0 0 0"/>
+  </keyframe>
 </mujoco>

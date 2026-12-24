@@ -25,7 +25,7 @@ Each room is a MuJoCo scene with furniture the robot can bump into and objects i
 
 - **Four rooms** (`environments/scene_*.xml`): kitchen, tabletop, living room and piano.
 - **A G1 that stays standing**: a balance controller adjusts the ankles to keep the robot upright, so you can focus on what its arms and hands are doing.
-- **A grab-the-bottle task**: in the kitchen, the robot works out its arm movement (inverse kinematics), reaches for the bottle and closes its hand around it.
+- **A grab-the-bottle task (work in progress)**: in the kitchen, the robot works out its arm movement (inverse kinematics), reaches for the bottle and closes its hand around it. It was tuned for an earlier hand model, and with the hand model in this repo it currently knocks the bottle over, so it's being retuned.
 - **A simple `sim` command**: one command opens any room, with a small prompt for running tasks, resetting the robot and checking its state.
 - **An easy way to add tasks**: each room has its own folder of task scripts, and a new script there becomes a new command.
 
@@ -43,13 +43,13 @@ Each room is a MuJoCo scene with furniture the robot can bump into and objects i
 
 ## Try it
 
-You'll need Python 3 and MuJoCo (`pip install mujoco numpy`).
+You'll need Python 3 and MuJoCo (`pip install mujoco numpy`). From the repo folder:
 
 ```bash
-sim                        # list the rooms
-sim kitchen                # open the kitchen
-sim kitchen --list         # see the tasks for the kitchen
-sim kitchen grab_bottle    # open the kitchen and run a task right away
+./sim                      # list the rooms
+./sim kitchen              # open the kitchen
+./sim kitchen --list       # see the tasks for the kitchen
+./sim kitchen grab_bottle  # open the kitchen and run a task right away
 ```
 
 Inside a room you get a small prompt:
@@ -77,7 +77,9 @@ def run(model, data):
     ...
 ```
 
-Then run it with `sim kitchen wave`.
+Then run it with `./sim kitchen wave`.
+
+Tip: to type just `sim` from any folder, link it onto your PATH, for example `ln -s "$PWD/sim" /usr/local/bin/sim`.
 
 ## Folder guide
 
