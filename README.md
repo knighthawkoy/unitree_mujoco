@@ -107,6 +107,10 @@ Tip: to type just `sim` from any folder, link it onto your PATH, for example `ln
 | `simulate/`, `simulate_python/` | Unitree's simulator, which connects to the real robot's SDK |
 | `doc/` | Pictures and Unitree's original setup guide |
 
+## How I built this
+
+This project is built on Unitree's open-source simulator, and I used AI coding tools to help write the code. I designed the rooms, chose the tasks for the robot, and tested everything in simulation.
+
 ## Credits
 
 The simulator, robot models and SDK bridge come from [Unitree Robotics](https://github.com/unitreerobotics/unitree_mujoco) under the BSD 3-Clause license (see `LICENSE`). Their full setup guide, covering the C++ simulator, the Python simulator, joysticks and terrain, is kept in [doc/unitree_simulator_guide.md](doc/unitree_simulator_guide.md).
