@@ -3,6 +3,10 @@
 
   <statistic center="0 0 0.5" extent="3.0"/>
 
+  <!-- Elliptic friction cones with a high impratio stop objects slowly
+       slipping out of the robot's hand while it holds them. -->
+  <option cone="elliptic" impratio="10"/>
+
   <visual>
     <headlight diffuse="0.8 0.8 0.8" ambient="0.4 0.4 0.4" specular="0.2 0.2 0.2"/>
     <rgba haze="0.15 0.25 0.35 1"/>
@@ -82,7 +86,7 @@
         quat="1 0 0 0" material="mug_ceramic"/>
     </body>
 
-    <body name="plate" pos="0.2 0.35 0.78">
+    <body name="plate" pos="0.25 0.62 0.78">
       <freejoint name="plate_joint"/>
       <inertial pos="0 0 0" mass="0.4" diaginertia="0.001 0.001 0.0005"/>
       <geom name="plate_disc" type="cylinder" pos="0 0 0" size="0.12 0.01" material="plate_white"/>
@@ -104,7 +108,7 @@
       0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
       0 0.4 0.84 1 0 0 0
       -0.2 0.6 0.82 1 0 0 0
-      0.2 0.35 0.78 1 0 0 0
+      0.25 0.62 0.78 1 0 0 0
       0.5 -1.8 0.94 1 0 0 0"/>
   </keyframe>
 </mujoco>

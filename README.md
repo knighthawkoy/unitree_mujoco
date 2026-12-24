@@ -25,9 +25,26 @@ Each room is a MuJoCo scene with furniture the robot can bump into and objects i
 
 - **Four rooms** (`environments/scene_*.xml`): kitchen, tabletop, living room and piano.
 - **A G1 that stays standing**: a balance controller adjusts the ankles to keep the robot upright, so you can focus on what its arms and hands are doing.
-- **A grab-the-bottle task (work in progress)**: in the kitchen, the robot works out its arm movement (inverse kinematics), reaches for the bottle and closes its hand around it. It was tuned for an earlier hand model, and with the hand model in this repo it currently knocks the bottle over, so it's being retuned.
+- **A grab-the-bottle task**: in the kitchen, the robot reaches over the water bottle, lowers its hand around it, grips it and lifts it off the table (see below).
 - **A simple `sim` command**: one command opens any room, with a small prompt for running tasks, resetting the robot and checking its state.
 - **An easy way to add tasks**: each room has its own folder of task scripts, and a new script there becomes a new command.
+
+## Grabbing the bottle
+
+<p align="center">
+  <img src="doc/environments/kitchen_grab.jpg" width="75%" alt="The G1 robot holding the water bottle up above the kitchen table with its right hand">
+</p>
+
+Run `./sim kitchen grab_bottle` and the robot picks up the water bottle in six steps:
+
+1. **Raise** its right hand above the table.
+2. **Move over** the bottle.
+3. **Lower** its hand straight down, so the bottle ends up between the palm, thumb and fingers.
+4. **Grip** the bottle by closing its fingers.
+5. **Lift** it about 10 cm.
+6. **Hold** it there.
+
+For each point along the way, inverse kinematics works out the seven arm joint angles that put the wrist in the right spot while keeping the fingers pointing forward. A little gravity compensation keeps the arm from sagging below those targets.
 
 ## How it works
 
