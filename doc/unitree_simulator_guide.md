@@ -1,7 +1,7 @@
 # Introduction
 ## Unitree mujoco
 `unitree_mujoco` is a simulator developed based on `Unitree sdk2` and `mujoco`. Users can easily integrate the control programs developed with `Unitree_sdk2`, `unitree_ros2`, and `unitree_sdk2_python` into this simulator, enabling a seamless transition from simulation to physical development. The repository includes two versions of the simulator implemented in C++ and Python, with a structure as follows:
-![](./doc/func.png)
+![](./func.png)
 
 ## Directory Structure
 - `simulate`: Simulator implemented based on unitree_sdk2 and mujoco (C++, recommended)
@@ -316,7 +316,7 @@ Environment scene files are in the `environments/` directory. To add a new envir
 
 ## 3. Terrain Generation Tool
 We provide a tool to parametrically create simple terrains in the mujoco simulator, including stairs, rough ground, and height maps. The program is located in the `terrain_tool` folder. For specific usage instructions, refer to the README file in the `terrain_tool` folder.
-![Terrain Generation Example](./doc/terrain.png)
+![Terrain Generation Example](./terrain.png)
 
 ## 4. Sim to Real
 The `example` folder contains simple examples of using different interfaces to make the Go2 robot stand up and then lie down. These examples demonstrate how to implement the transition from simulation to reality using interfaces provided by Unitree. Here is an explanation of each folder name:
